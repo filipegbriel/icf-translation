@@ -1,16 +1,33 @@
 {
-  "asr_prompt": "Predigt, Gemeinde, Jesus Christus, Heiliger Geist, Herr, Gott, Amen, Halleluja, Evangelium, Gnade, Vergebung, Römer, Korinther, Galater, Epheser, Philipper, Offenbarung.",
-
+  "asr_prompt": "Eine Predigt in der Gemeinde. Namen und Begriffe: Advent, ICF Augsburg, Worship, Sabbat, Sabbatical, Stilletag, Seelenruhe, Einsamkeit, Isolation, Alleinsein, Jüngerschaft, Heiliger Geist, Jerusalem, Nazareth, Kapernaum, Damaskus, Arabien, Berg Sinai, Psalm, Galater, Matthäus, Lukas, Hosea, Mose, Zion, Saul, David, Johannes der Täufer, Paulus, Hagar, Elia, El Roï, Zefanja, WHO, Franz von Sales, Mutter Teresa, Richard Foster, C. S. Lewis, Cal Newport, Wayne Cordeiro, Ruth Haley Barton, Ignatius von Loyola, Bischof Kallistos Ware, Hieronymus, Lärmverschmutzung, Dauerbeschallung, Säbelzahntiger, Fight-or-Flight, Rückzug und Rückkehr, zugedröhnt, Eremos, Midbar, Davar, Rafa.",
   "de_fixes": {
-    "Jesus Kristus": "Jesus Christus",
-    "Hallelujah": "Halleluja"
+    "Eremus": "Eremos",
+    "Ehremos": "Eremos",
+    "Erämos": "Eremos",
+    "Erämus": "Eremos",
+    "Mitbar": "Midbar",
+    "Midbahr": "Midbar",
+    "Hieronimus": "Hieronymus",
+    "Jeronimus": "Hieronymus",
+    "Kalistos": "Kallistos",
+    "Zephanja": "Zefanja",
+    "Zephania": "Zefanja",
+    "Sabelzahntiger": "Säbelzahntiger",
+    "Säbelzahn-Tiger": "Säbelzahntiger",
+    "Lärm Verschmutzung": "Lärmverschmutzung",
+    "zu gedröhnt": "zugedröhnt",
+    "Ruth Hailey Barton": "Ruth Haley Barton",
+    "Ignazius": "Ignatius",
+    "Loyala": "Loyola",
+    "Kal Newport": "Cal Newport"
   },
-
   "en_fixes": {
     "Holy Ghost": "Holy Spirit",
-    "Roman's": "Romans"
+    "stoned": "drowned in noise",
+    "drugged": "drowned in noise",
+    "Sabbat": "Sabbath",
+    "Stilletag": "day of stillness"
   },
-
   "ignore": [
     "Untertitel der Amara.org",
     "Untertitel im Auftrag",

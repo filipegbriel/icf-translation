@@ -136,6 +136,12 @@ class Pipeline:
             glossary = load_glossary()
             translation_device = "cuda" if self.args.device == "cuda" else "cpu"
             self.translator = Translator(translation_device, glossary["en_fixes"])
+            self.notes = None
+            notes_path = getattr(self.args, "notes", None)
+            if notes_path:
+                from notes import Notes
+                self.notes = Notes.load(notes_path, min_coverage=self.args.notes_coverage)
+                print(f"Loaded {len(self.notes.pairs)} note passages from {notes_path}")
             self.asr_thread = threading.Thread(target=self._asr_loop, daemon=True)
             self.asr_thread.start()
             self.on_status("ready", "Listening for German speech")
@@ -237,10 +243,15 @@ class Pipeline:
     def _transcribe(self, audio, glossary):
         segments, _ = self.asr.transcribe(
             audio, language="de", beam_size=self.args.beam, vad_filter=False,
-            condition_on_previous_text=False, temperature=0.0)
+            condition_on_previous_text=False, temperature=0.0,
+            initial_prompt=glossary["asr_prompt"] or None)
         segments = [segment for segment in segments if segment.no_speech_prob < 0.9]
         german = re.sub(r"\s+", " ", " ".join(s.text.strip() for s in segments)).strip()
         if not german or any(bad.lower() in german.lower() for bad in glossary["ignore"]):
+            return ""
+        # on near-silence Whisper sometimes just repeats its prompt: drop that
+        prompt = glossary["asr_prompt"].lower()
+        if prompt and len(german) >= 20 and german.lower().strip(" .") in prompt:
             return ""
         return apply_fixes(german, glossary["de_fixes"])
 
@@ -264,7 +275,11 @@ class Pipeline:
         self.on_german(seg_id, german, True)          # German appears now
 
         translation_started = time.time()
-        english = self.translator.translate(german)
+        match = self.notes.match(german) if self.notes else None
+        if match is not None:
+            english, source = match.english, f"notes {match.coverage:.0%}"
+        else:
+            english, source = self.translator.translate(german), "machine"
         translation_seconds = time.time() - translation_started
 
         now = datetime.datetime.now()
@@ -272,8 +287,8 @@ class Pipeline:
         duration = len(audio) / SR
         print(f"[{now:%H:%M:%S}] audio {duration:.1f}s | asr {asr_seconds:.1f}s | "
               f"translation {translation_seconds:.1f}s | German after {german_delay:.1f}s | "
-              f"English after {latency:.1f}s\n"
-              f"  DE: {german}\n  EN: {english}")
+              f"English after {latency:.1f}s | {source}\n"
+              f"  DE: {german}\n  EN: {english or '(continues the previous line)'}")
         self.on_caption(seg_id, german, english)      # English fills in on the right
 
         LOGS.mkdir(exist_ok=True)
@@ -281,7 +296,7 @@ class Pipeline:
             log_file.write(json.dumps({
                 "ts": now.isoformat(timespec="seconds"), "de": german, "en": english,
                 "audio_s": round(duration, 2), "asr_s": round(asr_seconds, 2),
-                "translation_s": round(translation_seconds, 2),
+                "translation_s": round(translation_seconds, 2), "source": source,
                 "german_delay_s": round(german_delay, 2),
                 "delay_s": round(latency, 2)}, ensure_ascii=False) + "\n")
         if self.args.save_audio:

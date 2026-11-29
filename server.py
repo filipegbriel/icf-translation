@@ -133,12 +133,16 @@ def parse_args():
     parser.add_argument("--input", type=int, default=None, help="audio input device index")
     parser.add_argument("--file", default=None, help="transcribe a recording instead of using the mic")
     parser.add_argument("--speed", type=float, default=1.0, help="playback speed for --file")
-    parser.add_argument("--silence-ms", type=int, default=900, help="pause length that ends a segment")
+    parser.add_argument("--silence-ms", type=int, default=400, help="pause length that ends a segment")
     parser.add_argument("--max-seg", type=float, default=5.0, help="force a cut after this many seconds")
     parser.add_argument("--partials", action="store_true",
                         help="show German while the speaker is still talking (uses more CPU)")
     parser.add_argument("--partial-s", type=float, default=1.0,
                         help="seconds between German previews (with --partials)")
+    parser.add_argument("--notes", default=None,
+                        help="file with 'German ||| English' lines of the pastor's notes")
+    parser.add_argument("--notes-coverage", type=float, default=0.6,
+                        help="share of spoken words that must match the notes (0-1)")
     parser.add_argument("--save-audio", action="store_true", help="store segments as wav in logs/audio")
     parser.add_argument("--host", default="127.0.0.1", help="use 0.0.0.0 to allow other devices")
     parser.add_argument("--port", type=int, default=8000)
